@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- `Brolly.Bloom.open()` keeps every root of a string `panel`: markup with more than one top-level node is wrapped in a container instead of silently truncating to the first element, and a text-only panel no longer throws.
+
 ## [1.0.0] - 2026-11-19
 
 Initial public release.

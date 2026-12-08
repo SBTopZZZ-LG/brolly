@@ -4,7 +4,7 @@ var Bloom = (function () {
   function focusables(p) { return $$('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])', p).filter(function (e) { return e.offsetParent !== null || e === D.activeElement; }); }
   function open(o) {
     var kind = o.kind || 'dialog', trig = o.trigger || D.activeElement;
-    var panel = typeof o.panel === 'string' ? mk(o.panel) : o.panel;
+    var panel = typeof o.panel === 'string' ? wrap(o.panel) : o.panel;
     panel.classList.add('br-bloom', 'br-bloom--' + kind);
     panel.setAttribute('role', kind === 'menu' ? 'menu' : 'dialog'); if (kind === 'dialog') panel.setAttribute('aria-modal', 'true');
     var scrim = mk('<div class="br-bloom-scrim' + (kind === 'dialog' ? '' : ' br-bloom-scrim--clear') + '"></div>');

@@ -61,6 +61,26 @@ def main():
         page.keyboard.press("Escape")
         page.wait_for_timeout(100)
 
+        # Bloom: a string panel may have more than one root element
+        load(page, "Bloom")
+        page.evaluate(
+            "() => { window._mr = Brolly.Bloom.open({ panel: "
+            "'<p id=\"mr1\">one</p><p id=\"mr2\">two</p><button id=\"mrb\" data-br-close=\"yes\">ok</button>' }); }"
+        )
+        page.wait_for_timeout(250)
+        check("bloom keeps every root", page.locator(".br-bloom #mr2").count() == 1)
+        check("bloom keeps trailing action", page.locator(".br-bloom #mrb").count() == 1)
+        page.locator(".br-bloom #mrb").click()
+        page.wait_for_timeout(600)
+        check("bloom multi-root action closes", page.locator(".br-bloom:visible").count() == 0)
+        text_panel = page.evaluate(
+            "() => { try { const h = Brolly.Bloom.open({ panel: 'just text' });"
+            " const r = h.panel.tagName + ':' + h.panel.textContent; h.close(); return r; }"
+            " catch (e) { return 'THREW ' + e; } }"
+        )
+        check("bloom accepts text-only panel", text_panel == "DIV:just text", text_panel)
+        page.wait_for_timeout(300)
+
         # Island
         load(page, "Island")
         page.locator("[data-t=saved]").click()
