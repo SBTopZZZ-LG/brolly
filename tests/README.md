@@ -53,4 +53,4 @@ npm run preview                 # terminal 1
 python tests/shots.py dawn      # terminal 2
 ```
 
-Output goes to `$BROLLY_SHOTS_DIR` or a temporary directory. Themes: `dawn`, `noon`, `dusk`, `night`.
+Output goes to `$BROLLY_SHOTS_DIR` or a temporary directory. Themes: `dawn`, `noon`, `dusk`, `night`. Add `--gallery` to write the README set to `docs/examples/` as 1600px WebP instead; the journal and flashcard pages get a little content first so they do not screenshot empty.

@@ -92,18 +92,22 @@ All components read tokens (`--canvas`, `--glass`, `--ink`, `--accent`, …), so
 
 ## Examples
 
-Each example is a working productivity tool showing a different slice of the kit. Open `examples/index.html`, or run `npm run preview` and visit `/examples/`.
+Each example is a working productivity tool showing a different slice of the kit. Open `examples/index.html`, or run `npm run preview` and visit `/examples/`. Every screenshot below is the real page — 1440×1000 at 2× DPI, no mockups — so click one to open the tool.
 
-| Example | What it exercises |
-| --- | --- |
-| [`examples/tasks/`](examples/tasks/) | rail, rows, drag reorder, lasso, command bar, chart, progress, date field, dialogs, toasts |
-| [`examples/notes/`](examples/notes/) | sidebar list, autosave, search, word count, delete confirmation, empty states |
-| [`examples/habits/`](examples/habits/) | week grid, streak maths, progress ring, chart, add/remove |
-| [`examples/focus/`](examples/focus/) | large ring timer, start/pause/reset, tabs, sound, session log, chart |
-| [`examples/library/`](examples/library/) | read-later cards, filters, search, add dialog with validation, read/unread |
-| [`examples/expenses/`](examples/expenses/) | forms, validation, natural-language dates, period tabs, table, chart, totals |
-| [`examples/journal/`](examples/journal/) | date navigation, mood radios, prompts, autosave, search, delete |
-| [`examples/flashcards/`](examples/flashcards/) | decks, reveal, keyboard grading, deck progress, chart |
+[![The examples index, with all eight tools as cards](docs/examples/index.webp)](examples/index.html)
+
+| | |
+| :---: | :---: |
+| [![Tasks](docs/examples/tasks.webp)](examples/tasks/) | [![Notes](docs/examples/notes.webp)](examples/notes/) |
+| **Tasks** — rail, rows, drag reorder, lasso, command bar, chart, progress, date field, dialogs, toasts | **Notes** — sidebar list, autosave, search, word count, delete confirmation, empty states |
+| [![Habits](docs/examples/habits.webp)](examples/habits/) | [![Focus](docs/examples/focus.webp)](examples/focus/) |
+| **Habits** — week grid, streak maths, progress ring, chart, add/remove | **Focus** — large ring timer, start/pause/reset, tabs, sound, session log, chart |
+| [![Library](docs/examples/library.webp)](examples/library/) | [![Expenses](docs/examples/expenses.webp)](examples/expenses/) |
+| **Library** — read-later cards, filters, search, add dialog with validation, read/unread | **Expenses** — forms, validation, natural-language dates, period tabs, table, chart, totals |
+| [![Journal](docs/examples/journal.webp)](examples/journal/) | [![Flashcards](docs/examples/flashcards.webp)](examples/flashcards/) |
+| **Journal** — date navigation, mood radios, prompts, autosave, search, delete | **Flashcards** — decks, reveal, keyboard grading, deck progress, chart |
+
+Full-size screenshots of each tool live in [examples/README.md](examples/README.md).
 
 The examples share only `examples/_shared.css` and `examples/_shared.js` (local storage, dates, theme cycling), so each page can be lifted out and edited in isolation. `examples/tasks/` is generated from `design/previews/Showcase/preview.html` by the build; the other seven are hand-written.
 
@@ -116,6 +120,7 @@ design/              component previews, component notes, design guides, token m
 build.mjs            concatenates src → dist and regenerates docs previews
 dist/                CSS, JS, ESM, fonts, token/component metadata
 docs/                component gallery, API reference, generated previews
+docs/examples/       README screenshots of the eight examples
 examples/            eight example tools plus the index
 tests/               Playwright smoke, interaction, ESM and example checks
 ```
@@ -127,6 +132,7 @@ Node.js 18+ is needed for the build. Python 3.10+ is needed for the tests.
 ```bash
 npm run build      # dist + docs previews + examples/tasks
 npm run preview    # http://localhost:4173/docs/  (examples at /examples/)
+python3 tests/shots.py dawn --gallery   # refresh the screenshots in docs/examples/
 ```
 
 To run the test suite:
