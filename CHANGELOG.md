@@ -2,11 +2,15 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-08
 
 ### Fixed
 
 - `Brolly.Bloom.open()` keeps every root of a string `panel`: markup with more than one top-level node is wrapped in a container instead of silently truncating to the first element, and a text-only panel no longer throws.
+- `Brolly.Field.html()` emits the `.br-field__msg` slot that `setInvalid()` writes into, and `setInvalid()` creates it when missing, sets `aria-invalid` and `aria-describedby`, gives the message `aria-live="polite"`, and clears all of it again on a valid field. An empty slot takes no vertical space.
+- `Brolly.Bloom` menus focus the last item on `ArrowUp` when no item is focused, instead of the second-to-last.
+- A queued `Brolly.Island.show()` / `Brolly.toast()` handle stays live while it waits: `update()` folds into the toast that will be shown, and `close()` cancels it instead of silently doing nothing.
+- Fields: an empty `.br-field__msg` no longer adds 8px of space.
 
 ## [1.0.0] - 2026-11-19
 

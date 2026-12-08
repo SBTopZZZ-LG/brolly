@@ -1,6 +1,6 @@
 {
   "name": "brolly",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "UI kit for productivity tools: aurora glass, Fraunces + DM Mono, keyboard-first, vanilla CSS/JS.",
   "type": "module",
   "main": "dist/brolly.js",

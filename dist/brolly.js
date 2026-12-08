@@ -1,8 +1,8 @@
-/* Brolly v1.0.0 — generated from src/js. Do not edit. */
+/* Brolly v1.0.1 — generated from src/js. Do not edit. */
 (function(){'use strict';
 /* ───────── core: helpers, config, icons, voice ───────── */
 var D = document, ROOT = D.documentElement;
-var B = { version: '1.0.0', config: { wit: true, sound: true, haptics: true } };
+var B = { version: '1.0.1', config: { wit: true, sound: true, haptics: true } };
 
 function $(s, r) { return (r || D).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
@@ -343,14 +343,38 @@ var Field = (function () {
     if (t.matches('.br-switch input')) Sensory.fire(t.checked ? 'pop' : 'tick');
     if (t.matches('.br-check input,.br-radio input')) Sensory.play('tick');
   });
-  function setInvalid(field, msg) { field.setAttribute('data-invalid', msg ? 'true' : 'false'); var m = $('.br-field__msg', field); if (m) m.innerHTML = (msg ? icon('alert', 'br-icon--sm') + '<span>' + esc(msg) + '</span>' : ''); }
+  var msgN = 0;
+  function ensureMsg(field) {
+    var m = $('.br-field__msg', field);
+    if (!m) { m = D.createElement('span'); m.className = 'br-field__msg'; field.appendChild(m); }
+    if (!m.id) m.id = 'br-field-msg-' + (++msgN);
+    if (!m.getAttribute('aria-live')) m.setAttribute('aria-live', 'polite');
+    return m;
+  }
+  function inputOf(field) { return $('.br-field__input', field) || field.querySelector('input,textarea,select'); }
+  function setInvalid(field, msg) {
+    var inp = inputOf(field);
+    if (!msg) {
+      field.setAttribute('data-invalid', 'false');
+      var old = $('.br-field__msg', field); if (old) old.innerHTML = '';
+      if (inp) {
+        inp.removeAttribute('aria-invalid');
+        if (old && inp.getAttribute('aria-describedby') === old.id) inp.removeAttribute('aria-describedby');
+      }
+      return;
+    }
+    var m = ensureMsg(field);
+    field.setAttribute('data-invalid', 'true');
+    m.innerHTML = icon('alert', 'br-icon--sm') + '<span>' + esc(msg) + '</span>';
+    if (inp) { inp.setAttribute('aria-invalid', 'true'); inp.setAttribute('aria-describedby', m.id); }
+  }
   function mount(root) {
     $$('.br-slider input', root).forEach(slider);
     $$('.br-check input[data-indeterminate]', root).forEach(function (i) { i.indeterminate = true; });
   }
   function html(o) {
     o = o || {}; var id = o.id || 'f' + Math.random().toString(36).slice(2, 7);
-    return '<label class="br-field' + (o.select ? ' br-field--select' : '') + '" for="' + id + '"><input class="br-field__input" id="' + id + '" placeholder=" " type="' + (o.type || 'text') + '"/><span class="br-field__label">' + esc(o.label || '') + '</span></label>';
+    return '<label class="br-field' + (o.select ? ' br-field--select' : '') + '" for="' + id + '"><input class="br-field__input" id="' + id + '" placeholder=" " type="' + (o.type || 'text') + '"/><span class="br-field__label">' + esc(o.label || '') + '</span><span class="br-field__msg" aria-live="polite"></span></label>';
   }
   return { mount: mount, setInvalid: setInvalid, html: html, slider: slider };
 })();
@@ -494,7 +518,7 @@ var Bloom = (function () {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
       var f = focusables(panel);
       if (e.key === 'Tab' && f.length) { var i = f.indexOf(D.activeElement); if (e.shiftKey && (i <= 0)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
-      if (kind === 'menu' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); var items = $$('.br-menu__item', panel), j = items.indexOf(D.activeElement); items[(j + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); }
+      if (kind === 'menu' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); var items = $$('.br-menu__item', panel); if (!items.length) return; var j = items.indexOf(D.activeElement), n = e.key === 'ArrowDown' ? (j < 0 ? 0 : (j + 1) % items.length) : (j < 0 ? items.length - 1 : (j - 1 + items.length) % items.length); items[n].focus(); }
     }
     D.addEventListener('keydown', key, true);
     scrim.addEventListener('pointerdown', function () { close(); });
@@ -676,9 +700,44 @@ var Island = (function () {
   function ensureHost() { if (host && host.isConnected) return host; host = mk('<div class="br-island-host" role="status" aria-live="polite"></div>'); (D.querySelector('.br-stage') || D.body).appendChild(host); return host; }
   var ICON = { success: 'check', danger: 'x', warning: 'alert', info: 'info' }, SOUND = { success: 'success', danger: 'error', warning: 'error', info: 'pop' };
   function fit(el) { var inner = $('.br-island__inner', el); el.style.width = inner.offsetWidth + 'px'; el.style.height = inner.offsetHeight + 'px'; }
+
+  /* One handle per toast, live from the moment it is created: a queued toast keeps
+     receiving update() into its own options and can be cancelled before it shows. */
+  function handle(o) {
+    var live = null, done = false;
+    var h = {
+      el: null,
+      update: function (u) {
+        if (done) return;
+        if (live) return live.update(u);
+        for (var k in u || {}) o[k] = u[k];
+      },
+      close: function () {
+        if (done) return; done = true;
+        if (live) return live.close();
+        queue = queue.filter(function (q) { return q.h !== h; });
+      }
+    };
+    h._bind = function (l) { live = l; h.el = l.el; };
+    return h;
+  }
+
+  function next() {
+    if (cur || !queue.length) return;
+    var q = queue.shift(); mount(q.o, q.h);
+  }
+
   function show(o) {
     o = typeof o === 'string' ? { title: o } : o;
-    if (cur) { queue.push(o); return { update: function () {}, close: function () {} }; }
+    var opts = {}, k; for (k in o) opts[k] = o[k]; o = opts;
+    var h = handle(o);
+    if (cur && !cur.isConnected) cur = null;
+    if (cur) { queue.push({ o: o, h: h }); return h; }
+    mount(o, h);
+    return h;
+  }
+
+  function mount(o, pub) {
     ensureHost();
     var tone = o.tone || 'info', rich = !!(o.detail || (o.actions && o.actions.length));
     var el = mk('<div class="br-island is-enter" data-state="compact" data-tone="' + tone + '"' + (tone === 'danger' ? ' role="alert"' : '') + '><div class="br-island__inner"><div class="br-island__head"><span class="br-island__gem">' + icon(o.icon || ICON[tone] || 'sparkle', 'br-icon--sm') + '</span><span class="br-island__title"></span></div><div class="br-island__detail"></div><div class="br-island__bar"><i></i></div><div class="br-island__actions"></div></div></div>');
@@ -705,11 +764,13 @@ var Island = (function () {
       },
       close: function () {
         clearTimeout(timer); if (el._closed) return; el._closed = true; el.classList.add('is-leave');
-        setTimeout(function () { el.remove(); cur = null; if (queue.length) show(queue.shift()); }, rm() ? 1 : 340);
+        setTimeout(function () { el.remove(); cur = null; next(); }, rm() ? 1 : 340);
       }
     };
+    pub._bind(h);
     return h;
   }
+
   return { show: show, toast: function (key, extra) { var t = VOICE.toast[key] || { title: key }; var o = {}; for (var k in t) o[k] = t[k]; for (var j in extra || {}) o[j] = extra[j]; return show(o); } };
 })();
 B.Island = Island; B.toast = Island.toast;

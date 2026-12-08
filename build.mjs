@@ -11,7 +11,7 @@ const read = (f) => readFileSync(p(f), 'utf8');
 const write = (f, s) => { mkdirSync(dirname(p(f)), { recursive: true }); writeFileSync(p(f), s); };
 const list = (dir) => readdirSync(p(dir)).filter((f) => f.endsWith('.js') || f.endsWith('.css')).sort();
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 
 /* ── CSS ────────────────────────────────────────────────────────── */
 const cssParts = [

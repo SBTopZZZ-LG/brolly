@@ -33,7 +33,7 @@ var Bloom = (function () {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
       var f = focusables(panel);
       if (e.key === 'Tab' && f.length) { var i = f.indexOf(D.activeElement); if (e.shiftKey && (i <= 0)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
-      if (kind === 'menu' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); var items = $$('.br-menu__item', panel), j = items.indexOf(D.activeElement); items[(j + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); }
+      if (kind === 'menu' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); var items = $$('.br-menu__item', panel); if (!items.length) return; var j = items.indexOf(D.activeElement), n = e.key === 'ArrowDown' ? (j < 0 ? 0 : (j + 1) % items.length) : (j < 0 ? items.length - 1 : (j - 1 + items.length) % items.length); items[n].focus(); }
     }
     D.addEventListener('keydown', key, true);
     scrim.addEventListener('pointerdown', function () { close(); });

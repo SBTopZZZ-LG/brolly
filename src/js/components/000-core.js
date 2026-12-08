@@ -1,6 +1,6 @@
 /* ───────── core: helpers, config, icons, voice ───────── */
 var D = document, ROOT = D.documentElement;
-var B = { version: '1.0.0', config: { wit: true, sound: true, haptics: true } };
+var B = { version: '1.0.1', config: { wit: true, sound: true, haptics: true } };
 
 function $(s, r) { return (r || D).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }

@@ -4,9 +4,44 @@ var Island = (function () {
   function ensureHost() { if (host && host.isConnected) return host; host = mk('<div class="br-island-host" role="status" aria-live="polite"></div>'); (D.querySelector('.br-stage') || D.body).appendChild(host); return host; }
   var ICON = { success: 'check', danger: 'x', warning: 'alert', info: 'info' }, SOUND = { success: 'success', danger: 'error', warning: 'error', info: 'pop' };
   function fit(el) { var inner = $('.br-island__inner', el); el.style.width = inner.offsetWidth + 'px'; el.style.height = inner.offsetHeight + 'px'; }
+
+  /* One handle per toast, live from the moment it is created: a queued toast keeps
+     receiving update() into its own options and can be cancelled before it shows. */
+  function handle(o) {
+    var live = null, done = false;
+    var h = {
+      el: null,
+      update: function (u) {
+        if (done) return;
+        if (live) return live.update(u);
+        for (var k in u || {}) o[k] = u[k];
+      },
+      close: function () {
+        if (done) return; done = true;
+        if (live) return live.close();
+        queue = queue.filter(function (q) { return q.h !== h; });
+      }
+    };
+    h._bind = function (l) { live = l; h.el = l.el; };
+    return h;
+  }
+
+  function next() {
+    if (cur || !queue.length) return;
+    var q = queue.shift(); mount(q.o, q.h);
+  }
+
   function show(o) {
     o = typeof o === 'string' ? { title: o } : o;
-    if (cur) { queue.push(o); return { update: function () {}, close: function () {} }; }
+    var opts = {}, k; for (k in o) opts[k] = o[k]; o = opts;
+    var h = handle(o);
+    if (cur && !cur.isConnected) cur = null;
+    if (cur) { queue.push({ o: o, h: h }); return h; }
+    mount(o, h);
+    return h;
+  }
+
+  function mount(o, pub) {
     ensureHost();
     var tone = o.tone || 'info', rich = !!(o.detail || (o.actions && o.actions.length));
     var el = mk('<div class="br-island is-enter" data-state="compact" data-tone="' + tone + '"' + (tone === 'danger' ? ' role="alert"' : '') + '><div class="br-island__inner"><div class="br-island__head"><span class="br-island__gem">' + icon(o.icon || ICON[tone] || 'sparkle', 'br-icon--sm') + '</span><span class="br-island__title"></span></div><div class="br-island__detail"></div><div class="br-island__bar"><i></i></div><div class="br-island__actions"></div></div></div>');
@@ -33,11 +68,13 @@ var Island = (function () {
       },
       close: function () {
         clearTimeout(timer); if (el._closed) return; el._closed = true; el.classList.add('is-leave');
-        setTimeout(function () { el.remove(); cur = null; if (queue.length) show(queue.shift()); }, rm() ? 1 : 340);
+        setTimeout(function () { el.remove(); cur = null; next(); }, rm() ? 1 : 340);
       }
     };
+    pub._bind(h);
     return h;
   }
+
   return { show: show, toast: function (key, extra) { var t = VOICE.toast[key] || { title: key }; var o = {}; for (var k in t) o[k] = t[k]; for (var j in extra || {}) o[j] = extra[j]; return show(o); } };
 })();
 B.Island = Island; B.toast = Island.toast;

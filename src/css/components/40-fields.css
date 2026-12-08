@@ -14,6 +14,7 @@ textarea.br-field__input{height:auto;min-height:112px;padding-top:26px;resize:ve
   transform:translate(-4px,-24px) scale(.72);padding:0 8px;border-radius:var(--radius-xs);background:var(--glass-strong);color:var(--ink-soft);font-family:var(--font-mono);letter-spacing:.04em}
 .br-field__input:focus~.br-field__label{color:var(--accent)}
 .br-field__msg{display:flex;gap:6px;align-items:flex-start;margin:8px 4px 0;font:var(--br-body-sm);color:var(--ink-muted)}
+.br-field__msg:empty{margin:0}
 .br-field[data-invalid="true"] .br-field__input{border-color:var(--danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 20%,transparent)}
 .br-field[data-invalid="true"] .br-field__label,.br-field[data-invalid="true"] .br-field__msg{color:var(--danger)}
 .br-field[data-valid="true"] .br-field__msg{color:var(--success)}
