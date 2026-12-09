@@ -11,7 +11,9 @@ const read = (f) => readFileSync(p(f), 'utf8');
 const write = (f, s) => { mkdirSync(dirname(p(f)), { recursive: true }); writeFileSync(p(f), s); };
 const list = (dir) => readdirSync(p(dir)).filter((f) => f.endsWith('.js') || f.endsWith('.css')).sort();
 
-const VERSION = '1.0.1';
+/* Single source of truth: the version lives in package.json and is stamped into
+   the banner, components.json and Brolly.version at build time. */
+const VERSION = JSON.parse(read('package.json')).version;
 
 /* ── CSS ────────────────────────────────────────────────────────── */
 const cssParts = [
@@ -44,7 +46,10 @@ const inlineCss = css.replace(/url\('\.\/fonts\/([^']+)'\)/g, (m, file) => {
 write('dist/brolly.inline.css', inlineCss);
 
 /* ── JS ─────────────────────────────────────────────────────────── */
-const jsBody = list('src/js/components').map((f) => read('src/js/components/' + f)).join('\n');
+const jsBody = list('src/js/components').map((f) => {
+  const src = read('src/js/components/' + f);
+  return f === '000-core.js' ? src.replace(/version: '[^']*'/, `version: '${VERSION}'`) : src;
+}).join('\n');
 const banner = `/* Brolly v${VERSION} — generated from src/js. Do not edit. */\n`;
 write('dist/brolly.js', `${banner}(function(){'use strict';\n${jsBody}\nwindow.Brolly = B;\n})();\n`);
 write('dist/brolly.esm.js', `${banner}${jsBody}\nif (typeof window !== 'undefined') window.Brolly = B;\nexport default B;\nexport { B as Brolly };\n`);

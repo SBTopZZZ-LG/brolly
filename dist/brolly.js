@@ -1,8 +1,8 @@
-/* Brolly v1.0.1 — generated from src/js. Do not edit. */
+/* Brolly v1.0.2 — generated from src/js. Do not edit. */
 (function(){'use strict';
 /* ───────── core: helpers, config, icons, voice ───────── */
 var D = document, ROOT = D.documentElement;
-var B = { version: '1.0.1', config: { wit: true, sound: true, haptics: true } };
+var B = { version: '1.0.2', config: { wit: true, sound: true, haptics: true } };
 
 function $(s, r) { return (r || D).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
@@ -771,7 +771,23 @@ var Island = (function () {
     return h;
   }
 
-  return { show: show, toast: function (key, extra) { var t = VOICE.toast[key] || { title: key }; var o = {}; for (var k in t) o[k] = t[k]; for (var j in extra || {}) o[j] = extra[j]; return show(o); } };
+  /* toast() accepts both shapes the kit exposes: a voice key with optional
+     overrides ('saved', { detail }) and a full options object
+     ({ title, detail, tone }), which is what the previews use. */
+  return {
+    show: show,
+    toast: function (key, extra) {
+      var o = {}, k;
+      if (key && typeof key === 'object') {
+        for (k in key) o[k] = key[k];
+      } else if (key != null) {
+        var t = VOICE.toast[key] || { title: key };
+        for (k in t) o[k] = t[k];
+      }
+      for (k in extra || {}) o[k] = extra[k];
+      return show(o);
+    }
+  };
 })();
 B.Island = Island; B.toast = Island.toast;
 

@@ -165,6 +165,34 @@ def main():
         )
         check("closing a queued toast cancels it", cancelled["n"] == 0, str(cancelled))
 
+        # Brolly.toast: the options-object form the previews use (#5)
+        shapes = page.evaluate(
+            """() => new Promise((res) => {
+                 const read = () => { const el = document.querySelector('.br-island');
+                   return el ? { title: el.querySelector('.br-island__title').textContent,
+                                 detail: el.querySelector('.br-island__detail').textContent,
+                                 tone: el.getAttribute('data-tone') } : null; };
+                 const out = {};
+                 const h1 = Brolly.toast({ title: 'Saved.', detail: 'Smugly, but saved.', tone: 'success' });
+                 out.object = read();
+                 h1.close();
+                 setTimeout(() => {
+                   const h2 = Brolly.toast('saved', { detail: 'overridden' });
+                   out.key = read();
+                   h2.close();
+                   res(out);
+                 }, 500);
+               })"""
+        )
+        check("toast accepts an options object",
+              bool(shapes.get("object"))
+              and shapes["object"]["title"] == "Saved."
+              and shapes["object"]["detail"] == "Smugly, but saved."
+              and shapes["object"]["tone"] == "success", str(shapes))
+        check("toast keeps voice-key overrides",
+              bool(shapes.get("key")) and shapes["key"]["title"] == "Saved."
+              and shapes["key"]["detail"] == "overridden", str(shapes))
+
         # Hold to confirm
         load(page, "HoldButton")
         hold = page.locator(".br-hold").first

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-09
+
+### Fixed
+
+- `Brolly.toast({ title, detail, tone })` now accepts an options object instead of rendering `[object Object]` with the default `info` tone. `toast()` was only implemented as the canned-voice helper `(key, extra)`, so an object was treated as a voice key and its `detail`/`tone` were dropped. The kit's own previews use the options form throughout, so every copied example rendered a broken toast. Voice keys (`Brolly.toast('saved')`) and voice-key overrides (`Brolly.toast('saved', { detail })`) behave as before. `docs/api.md` now documents both shapes.
+
 ## [1.0.1] - 2026-12-08
 
 ### Fixed

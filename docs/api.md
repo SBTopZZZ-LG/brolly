@@ -8,7 +8,7 @@ The kit exposes one global, `Brolly`, when loaded with `dist/brolly.js`, and the
 | --- | --- |
 | `Brolly.init(root?)` | Mounts behaviour for every `data-br` hook inside `root` (default: `document`). Call once after the DOM is ready. Returns `Brolly`. |
 | `Brolly.icon(name, className?)` | Returns an SVG string for one of `Brolly.iconNames`. Unknown names fall back to a dot. |
-| `Brolly.toast(keyOrTitle, extra?)` | Shows an island toast. A known voice key (`'saved'`, `'done'`, …) supplies the copy; a string is used as the title. Returns a handle — `{ el, update(u), close() }` — that stays live even while the toast waits behind another one: `update()` folds into the copy it will show, `close()` cancels it. |
+| `Brolly.toast(keyOrOptions, extra?)` | Shows an island toast. Pass a voice key (`'saved'`, `'done'`, …) or a plain string as the title, optionally overridden by `extra`; or pass an options object — `{ title, detail, tone, actions, sticky, duration, progress }` — which is the form the previews and examples use. Returns a handle — `{ el, update(u), close() }` — that stays live even while the toast waits behind another one: `update()` folds into the copy it will show, `close()` cancels it. |
 | `Brolly.config` | Runtime switches: `wit`, `sound`, `haptics`. |
 | `Brolly.version` | The kit version. |
 
